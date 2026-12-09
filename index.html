@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pro Hub - Premium Gaming</title>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================= MODERN PREMIUM THEME ================= */
+        :root {
+            --bg-dark: #0f1015;
+            --bg-card: #1a1c23;
+            --bg-input: #252830;
+            --gold: #f1c40f;
+            --gold-gradient: linear-gradient(135deg, #f1c40f, #f39c12);
+            --text-main: #ffffff;
+            --text-muted: #8b92a5;
+            --border-color: #2d313e;
+            --accent-green: #2ecc71;
+            --accent-red: #e74c3c;
+            --accent-blue: #3498db;
+            --accent-purple: #9b59b6;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Poppins', sans-serif; }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .main-wrapper {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-dark);
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Top Header */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--gold); }
+        .user-details h3 { margin: 0; font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 2px;}
+        .balance-display { font-size: 16px; font-weight: 700; color: var(--gold); }
+        
+        .header-icons { display: flex; gap: 15px; font-size: 20px; }
+        .header-icons span { cursor: pointer; }
+
+        /* Pages Container */
+        .pages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 80px;
+            padding-top: 10px;
+        }
+        .pages-container::-webkit-scrollbar { display: none; }
+
+        .page { display: none; animation: slideUp 0.3s; }
+        .page.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Dashboard UI */
+        .promo-banner {
+            margin: 10px 15px 20px 15px;
+            border-radius: 15px;
+            background: var(--gold-gradient);
+            padding: 25px 20px;
+            text-align: center;
+            color: #000;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(241, 196, 15, 0.2);
+        }
+        .promo-banner h2 { margin: 0; font-size: 22px; }
+        .promo-banner p { margin: 5px 0 0 0; font-size: 13px; opacity: 0.8; }
+
+        .section-title { margin: 0 15px 15px 15px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+        .game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 15px 20px 15px; }
+        .game-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 20px 15px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .game-card:active { transform: scale(0.96); }
+        .game-card .icon { font-size: 40px; margin-bottom: 10px; }
+        .game-card h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-main); }
+        .game-card .badge { position: absolute; top: 10px; right: 10px; background: rgba(231, 76, 60, 0.2); color: var(--accent-red); font-size: 10px; padding: 3px 8px; border-radius: 10px; font-weight: 600; }
+
+        /* Refer Page UI */
+        .refer-card { background: var(--bg-card); margin: 15px; padding: 25px 20px; border-radius: 20px; border: 1px solid var(--border-color); text-align: center; }
+        .refer-code-box { background: var(--bg-input); border: 2px dashed var(--gold); padding: 15px; border-radius: 12px; margin: 15px 0 10px 0; font-size: 22px; font-weight: 700; letter-spacing: 2px; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
+        
+        .refer-link-box { display: flex; gap: 10px; margin-bottom: 20px;}
+        .refer-link-box input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-muted); font-size: 12px; outline: none; }
+        .refer-link-box button { padding: 0 15px; border-radius: 8px; border: none; background: var(--gold); color: #000; font-weight: 700; cursor: pointer; }
+
+        .refer-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .stat-box { background: var(--bg-input); padding: 15px; border-radius: 12px; }
+        .stat-box h3 { margin: 0; font-size: 22px; color: var(--gold); }
+        .stat-box p { margin: 5px 0 0 0; font-size: 11px; color: var(--text-muted); }
+
+        /* Account Page UI */
+        .account-header { text-align: center; padding: 20px 15px; }
+        .account-header .avatar { width: 70px; height: 70px; margin-bottom: 10px; }
+        .account-header h2 { margin: 0; font-size: 18px; }
+        .account-header p { margin: 5px 0 0 0; font-size: 12px; color: var(--text-muted); }
+        
+        .wallet-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 15px 20px 15px; }
+        .wallet-btn { padding: 15px; border-radius: 12px; font-weight: 600; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 8px; border: none; cursor: pointer; }
+        .btn-deposit { background: var(--gold-gradient); color: #000; }
+        .btn-withdraw { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); }
+
+        /* Gift Code Section */
+        .gift-code-section { background: var(--bg-card); margin: 0 15px 20px 15px; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; gap: 10px; }
+        .gift-code-section input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-main); outline: none; text-transform: uppercase; }
+        .gift-code-section button { padding: 0 20px; border-radius: 8px; border: none; background: var(--gold); color: #000; font-weight: 700; cursor: pointer; }
+
+        .history-section { padding: 0 15px 20px 15px; }
+        .history-section h3 { font-size: 15px; margin-bottom: 15px; }
+        .history-item { background: var(--bg-card); padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border: 1px solid var(--border-color); }
+        .history-item .details h4 { margin: 0; font-size: 13px; font-weight: 500; }
+        .history-item .details p { margin: 3px 0 0 0; font-size: 11px; color: var(--text-muted); }
+        .history-item .amount { font-weight: 700; font-size: 14px; }
+        .text-green { color: var(--accent-green); }
+        .text-red { color: var(--accent-red); }
+
+        /* ================= BOTTOM NAVIGATION ================= */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+            height: 70px;
+            background: var(--bg-card);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            border-radius: 15px 15px 0 0;
+            z-index: 1000;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 11px;
+            cursor: pointer;
+            flex: 1;
+            height: 100%;
+            transition: 0.3s;
+        }
+        .nav-item.active { color: var(--gold); transform: translateY(-2px); }
+        .nav-item .nav-icon { font-size: 22px; margin-bottom: 4px; }
+
+        /* General UI */
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 6px; color: var(--text-muted); font-size: 12px; font-weight: 500; }
+        .input-group input { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-main); font-size: 14px; outline: none; }
+        .input-group input:focus { border-color: var(--gold); }
+
+        .btn { padding: 14px 20px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; transition: 0.2s; }
+        .btn:active { transform: scale(0.97); }
+        .btn-gold { background: var(--gold-gradient); color: #000; }
+        .btn-green { background: var(--accent-green); color: #fff; }
+        .btn-red { background: var(--accent-red); color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+
+        /* Auth Screen */
+        #auth-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dark); z-index: 9999; display: flex; justify-content: center; align-items: center; padding: 20px; overflow-y: auto;}
+        #auth-box { width: 100%; max-width: 400px; background: var(--bg-card); padding: 25px 20px; border-radius: 20px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin: auto;}
+        #auth-box h2 { text-align: center; color: var(--gold); margin-top: 0; margin-bottom: 20px; font-size: 24px; }
+        .auth-toggle-text { text-align: center; font-size: 13px; margin-top: 20px; color: var(--text-muted); }
+        .auth-toggle-text a { color: var(--gold); text-decoration: none; font-weight: 600; }
+        .auth-error { color: var(--accent-red); background: rgba(231, 76, 60, 0.1); padding: 10px; border-radius: 8px; font-size: 12px; text-align: center; margin-bottom: 15px; display: none; }
+
+        /* Dialogs */
+        .dialog-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 3000; display: none; justify-content: center; align-items: center; padding: 20px; }
+        .dialog-overlay.show { display: flex; animation: fadeIn 0.2s; }
+        .dialog-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; width: 100%; max-width: 350px; padding: 25px 20px; position: relative; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .dialog-box h2 { margin-top: 0; color: var(--gold); font-size: 20px; }
+        .dialog-close-btn { position: absolute; top: 12px; right: 15px; background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; }
+
+        /* Game Specific Styles */
+        .game-container { padding: 15px; }
+        .game-header-balance { display: flex; justify-content: space-between; background: var(--bg-card); padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid var(--border-color); font-weight: 500; }
+        .game-header-balance strong { color: var(--gold); font-size: 18px;}
+        
+        .page-title { padding: 15px; font-size: 18px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 12px; }
+        .back-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--gold); width: 35px; height: 35px; border-radius: 10px; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 16px; }
+        
+        .ct-header { background: linear-gradient(135deg, #1a1c23, #0f1015); border: 1px solid var(--gold); padding: 15px; border-radius: 15px; margin-bottom: 15px; text-align: center; color: var(--text-main); }
+        .ct-header h2 { margin: 10px 0 5px 0; font-size: 26px; color: var(--gold); }
+        
+        .keno-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin-bottom: 15px; }
+        .keno-number { aspect-ratio: 1/1; display: flex; justify-content: center; align-items: center; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600;}
+        .keno-number.selected { background: var(--gold); color: #000; border-color: var(--gold); }
+        .keno-number.drawn { background: var(--accent-green); color: #fff; border-color: var(--accent-green); }
+        .keno-number.matched { background: #fff; color: #000; font-weight: 700; transform: scale(1.1); z-index: 2; box-shadow: 0 0 10px #fff; }
+
+        .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 15px; }
+        .mine-tile { aspect-ratio: 1/1; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 22px; cursor: pointer; transition: 0.3s; }
+        .mine-tile.revealed { background: var(--bg-dark); border-color: var(--gold); }
+        .mine-tile.gem::after { content: '💎'; }
+        .mine-tile.bomb::after { content: '💣'; }
+
+        .ct-history-tabs { display: flex; gap: 10px; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;}
+        .ct-history-tabs .tab { padding: 8px 12px; cursor: pointer; color: var(--text-muted); font-size: 13px; border-radius: 8px; font-weight: 500;}
+        .ct-history-tabs .tab.active { color: #000; background: var(--gold); }
+        .ct-history-content { display: none; } .ct-history-content.active { display: block; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { padding: 10px 5px; text-align: center; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-muted); font-weight: 500; }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- Auth Container -->
+    <div id="auth-container">
+        <div id="auth-box">
+            <div id="login-form">
+                <h2>Login</h2>
+                <p class="auth-error" id="login-error"></p>
+                <div class="input-group"><label>Phone Number (10 Digits)</label><input type="tel" id="login-phone" maxlength="10" placeholder="9876543210"></div>
+                <div class="input-group"><label>Password</label><input type="password" id="login-password" placeholder="Enter password"></div>
+                <button id="login-btn" class="btn btn-gold">Login</button>
+                <p class="auth-toggle-text">No account? <a href="#" id="show-signup">Sign Up</a></p>
+            </div>
+            <div id="signup-form" style="display: none;">
+                <h2>Sign Up</h2>
+                <p class="auth-error" id="signup-error"></p>
+                <div class="input-group"><label>Phone Number (10 Digits)</label><input type="tel" id="signup-phone" maxlength="10" placeholder="9876543210"></div>
+                <div class="input-group"><label>Password (Min 6 chars)</label><input type="password" id="signup-password" placeholder="Enter password"></div>
+                <div class="input-group"><label>Referral Code (Optional)</label><input type="text" id="signup-refer" placeholder="Enter friend's code"></div>
+                <button id="signup-btn" class="btn btn-gold">Sign Up (Get ₹50 Bonus)</button>
+                <p class="auth-toggle-text">Already have an account? <a href="#" id="show-login">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Loader -->
+    <div id="loader-overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#0f1015;z-index:10000;display:flex;justify-content:center;align-items:center;">
+        <div style="width:50px;height:50px;border:4px solid #2d313e;border-top:4px solid #f1c40f;border-radius:50%;animation:spin 1s linear infinite;"></div>
+    </div>
+
+    <!-- Main App -->
+    <div class="main-wrapper" style="display: none;" id="app-wrapper">
+        
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="user-info">
+                <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar">
+                <div class="user-details">
+                    <h3 id="user-phone-display">User</h3>
+                    <div class="balance-display">₹ <span id="wallet_balance">0.00</span></div>
+                </div>
+            </div>
+            <div class="header-icons">
+                <span onclick="alert('Support: Coming Soon')">🎧</span>
+                <span onclick="document.getElementById('logout-link').click()">🚪</span>
+            </div>
+        </div>
+
+        <!-- Pages Area -->
+        <div class="pages-container">
+
+            <!-- DASHBOARD PAGE -->
+            <div id="dashboard-page" class="page active">
+                <div class="promo-banner">
+                    <h2>Welcome Bonus</h2>
+                    <p>Play and win real cash daily!</p>
+                </div>
+
+                <h3 class="section-title">🔥 Popular Games</h3>
+                <div class="game-grid">
+                    <div class="game-card" onclick="showPage('color-trading-page')">
+                        <div class="badge">Hot</div>
+                        <div class="icon">🎨</div>
+                        <h4>Color Trading</h4>
+                    </div>
+                    <div class="game-card" onclick="showPage('mines-game-page')">
+                        <div class="badge">Hot</div>
+                        <div class="icon">💣</div>
+                        <h4>Mines</h4>
+                    </div>
+                    <div class="game-card" onclick="showPage('hotline-page')">
+                        <div class="icon">🎰</div>
+                        <h4>Hotline</h4>
+                    </div>
+                    <div class="game-card" onclick="showPage('balloon-page')">
+                        <div class="icon">🎈</div>
+                        <h4>Balloon</h4>
+                    </div>
+                    <div class="game-card" onclick="showPage('keno-page')">
+                        <div class="icon">🎟️</div>
+                        <h4>Keno</h4>
+                    </div>
+                    <div class="game-card" onclick="showPage('leaderboard-page')">
+                        <div class="icon">🏆</div>
+                        <h4>Leaderboard</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REFER PAGE -->
+            <div id="refer-page" class="page">
+                <h2 class="page-title">Refer & Earn</h2>
+                <div class="refer-card">
+                    <h3 style="margin: 0;">Invite Friends!</h3>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 5px; margin-bottom:15px;">Share your code or link. When they sign up & deposit, you both get ₹10.</p>
+                    
+                    <div class="refer-code-box">
+                        <span id="my-refer-code">Loading...</span>
+                        <button onclick="copyText('my-refer-code', 'Code')" style="background:none; border:none; font-size:20px; cursor:pointer; color:var(--gold);">📋</button>
+                    </div>
+
+                    <div class="refer-link-box">
+                        <input type="text" id="my-refer-link" readonly value="Loading...">
+                        <button onclick="copyText('my-refer-link', 'Refer Link')" style="background:var(--bg-input); color:var(--gold); border:1px solid var(--gold);">📋</button>
+                        <button onclick="shareReferLink()">Share</button>
+                    </div>
+
+                    <div class="refer-stats">
+                        <div class="stat-box">
+                            <h3 id="ref-total-registered">0</h3>
+                            <p>Total Registered</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3 id="ref-total-deposited">0</h3>
+                            <p>Users Deposited</p>
+                        </div>
+                        <div class="stat-box" style="grid-column: span 2;">
+                            <h3 id="ref-total-amount">₹0</h3>
+                            <p>Total Deposit from Refers</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACCOUNT PAGE -->
+            <div id="account-page" class="page">
+                <div class="account-header">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar">
+                    <h2 id="account-phone">User</h2>
+                    <p id="account-uid">ID: Loading...</p>
+                </div>
+
+                <div class="wallet-actions-grid">
+                    <button class="wallet-btn btn-deposit" onclick="openDepositDialog()">💰 Deposit</button>
+                    <button class="wallet-btn btn-withdraw" onclick="openWithdrawDialog()">💸 Withdraw</button>
+                </div>
+
+                <!-- Gift Code Section -->
+                <div class="gift-code-section">
+                    <input type="text" id="gift-code-input" placeholder="Enter Daily Code" value="DAILY_BONUS_20">
+                    <button onclick="claimGiftCode()">Claim</button>
+                </div>
+
+                <div class="history-section">
+                    <h3>Transaction History</h3>
+                    <div id="transaction_history_body">
+                        <!-- Transactions load here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- LEADERBOARD PAGE -->
+            <div id="leaderboard-page" class="page">
+                <h2 class="page-title"><button class="back-btn" onclick="showPage('dashboard-page')">←</button> Leaderboard</h2>
+                <div style="padding: 15px;">
+                    <table>
+                        <thead><tr><th>Rank</th><th>Player</th><th>Balance</th></tr></thead>
+                        <tbody id="leaderboard_body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- COLOR TRADING PAGE -->
+            <div id="color-trading-page" class="page">
+                <h2 class="page-title"><button class="back-btn" onclick="showPage('dashboard-page')">←</button> Color Trading</h2>
+                <div class="game-container">
+                    <div class="game-header-balance"><span>Balance:</span><strong class="game-balance-value">₹0.00</strong></div>
+                    <div class="ct-header">
+                        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);">
+                            <span>Win Go 1Min</span>
+                            <span id="ct_how_to_play_btn" style="cursor:pointer; color:var(--gold);">ⓘ How to play</span>
+                        </div>
+                        <h2 id="ct_timer">00:00</h2>
+                        <p style="font-size:11px; margin:0; color:var(--text-muted);" id="ct_period">Period: ...</p>
+                    </div>
+                    
+                    <div class="input-group"><input type="number" id="ct_bet_amount" placeholder="Enter bet amount" value="10"></div>
+                    <div style="display:flex; gap:10px; margin-bottom:15px;">
+                        <button class="btn btn-green" style="flex:1" onclick="ct_placeBet('color', 'Green')">Green</button>
+                        <button class="btn btn-red" style="flex:1" onclick="ct_placeBet('color', 'Red')">Red</button>
+                        <button class="btn btn-outline" style="flex:1; border-color:#9b59b6; color:#9b59b6;" onclick="ct_placeBet('color', 'Violet')">Violet</button>
+                    </div>
+                    
+                    <div id="ct_number_grid" style="display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:15px;"></div>
+                    
+                    <div style="display:flex; gap:10px; margin-bottom:15px;">
+                        <button class="btn btn-outline" style="flex:1; border-color:var(--gold); color:var(--gold);" onclick="ct_placeBet('size', 'Big')">Big</button>
+                        <button class="btn btn-outline" style="flex:1; border-color:var(--accent-blue); color:var(--accent-blue);" onclick="ct_placeBet('size', 'Small')">Small</button>
+                    </div>
+
+                    <div class="auto-toggle-container"><label class="switch"><input type="checkbox" id="ct_auto_toggle"><span class="slider"></span></label><span>Enable Auto Play</span></div>
+                    <div id="ct_auto_panel" style="display: none; background:var(--bg-card); padding:15px; border-radius:12px; margin-bottom:15px; border:1px solid var(--border-color);">
+                        <div class="input-group"><label>Number of Rounds</label><input type="number" id="ct_auto_rounds" value="10" min="1"></div>
+                        <div class="input-group"><label>Betting Strategy</label><select id="ct_auto_strategy" style="width:100%; padding:14px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-input); color:#fff;"><option value="Green">Always Green</option><option value="Red">Always Red</option><option value="Violet">Always Violet</option><option value="Big">Always Big</option><option value="Small">Always Small</option><option value="random_color">Random Color</option><option value="random_number">Random Number</option></select></div>
+                        <button id="ct_auto_action_btn" class="btn btn-gold">Start Auto Play</button>
+                    </div>
+
+                    <div class="ct-history-tabs"><div class="tab active" data-tab="game_history">Game history</div><div class="tab" data-tab="my_history">My history</div></div>
+                    <div id="game_history" class="ct-history-content active"><table><thead><tr><th>Period</th><th>Number</th><th>Size</th></tr></thead><tbody id="ct_game_history_body"></tbody></table></div>
+                    <div id="my_history" class="ct-history-content"><table><thead><tr><th>Period</th><th>Select</th><th>Amount</th><th>Result</th></tr></thead><tbody id="ct_my_history_body"></tbody></table></div>
+                </div>
+            </div>
+
+            <!-- MINES PAGE -->
+            <div id="mines-game-page" class="page">
+                <h2 class="page-title"><button class="back-btn" onclick="showPage('dashboard-page')">←</button> Mines</h2>
+                <div class="game-container">
+                    <div class="game-header-balance"><span>Balance:</span><strong class="game-balance-value">₹0.00</strong></div>
+                    <div class="input-group"><label>Bet Amount</label><input type="number" id="mines_betAmount" value="10"></div>
+                    <div class="input-group"><label>Mines (1-20)</label><input type="number" id="mines_mineCount" value="5" min="1" max="20"></div>
+                    
+                    <div style="display:flex; justify-content:space-between; background:var(--bg-card); padding:15px; border-radius:12px; margin-bottom:15px;">
+                        <div style="text-align:center;"><span style="font-size:11px;color:var(--text-muted);">Next Profit</span><br><strong id="mines_next_profit" style="color:var(--gold); font-size:16px;">--</strong></div>
+                        <div style="text-align:center;"><span style="font-size:11px;color:var(--text-muted);">Total Profit</span><br><strong id="mines_total_profit" style="color:var(--gold); font-size:16px;">--</strong></div>
+                    </div>
+                    <div class="mines-grid" id="mines_grid"></div>
+                    <button id="mines_action_btn" class="btn btn-gold" style="padding:16px;">BET</button>
+                </div>
+            </div>
+
+            <!-- HOTLINE PAGE -->
+            <div id="hotline-page" class="page">
+                <h2 class="page-title"><button class="back-btn" onclick="showPage('dashboard-page')">←</button> Hotline</h2>
+                <div class="game-container">
+                    <div class="game-header-balance"><span>Balance:</span><strong class="game-balance-value">₹0.00</strong></div>
+                    <div style="display:flex; justify-content:center; gap:10px; margin:25px 0;">
+                        <div style="width:75px; height:75px; background:var(--bg-card); border:2px solid var(--gold); border-radius:15px; display:flex; justify-content:center; align-items:center; font-size:35px;" id="hotline_reel1"></div>
+                        <div style="width:75px; height:75px; background:var(--bg-card); border:2px solid var(--gold); border-radius:15px; display:flex; justify-content:center; align-items:center; font-size:35px;" id="hotline_reel2"></div>
+                        <div style="width:75px; height:75px; background:var(--bg-card); border:2px solid var(--gold); border-radius:15px; display:flex; justify-content:center; align-items:center; font-size:35px;" id="hotline_reel3"></div>
+                    </div>
+                    <div class="input-group"><label>Bet Amount</label><input type="number" id="hotline_bet_amount" value="10"></div>
+                    <button id="hotline_spin_btn" class="btn btn-gold" style="padding:16px;">Spin</button>
+                </div>
+            </div>
+
+            <!-- BALLOON PAGE -->
+            <div id="balloon-page" class="page">
+                <h2 class="page-title"><button class="back-btn" onclick="showPage('dashboard-page')">←</button> Balloon</h2>
+                <div class="game-container">
+                    <div class="game-header-balance"><span>Balance:</span><strong class="game-balance-value">₹0.00</strong></div>
+                    <div style="text-align:center; margin:30px 0;">
+                        <div style="font-size:80px;" id="balloon_icon">🎈</div>
+                        <h1 style="color:var(--gold); font-size:40px; margin:15px 0;" id="balloon_multiplier">1.00x</h1>
+                        <p style="color:var(--text-muted); font-size:13px;" id="balloon_status">Place your bet to start</p>
+                    </div>
+                    <div class="input-group"><label>Bet Amount</label><input type="number" id="balloon_bet_amount" value="10"></div>
+                    <button id="balloon_action_btn" class="btn btn-gold" style="padding:16px;">Bet</button>
+                </div>
+            </div>
+
+            <!-- KENO PAGE -->
+            <div id="keno-page" class="page">
+                <h2 class="page-title"><button class="back-btn" onclick="showPage('dashboard-page')">←</button> Keno</h2>
+                <div class="game-container">
+                    <div class="game-header-balance"><span>Balance:</span><strong class="game-balance-value">₹0.00</strong></div>
+                    <p style="text-align:center; font-size:13px; color:var(--text-muted); margin-bottom:15px;" id="keno_info">Selected 0/10 numbers.</p>
+                    <div class="keno-grid" id="keno_grid"></div>
+                    <div class="input-group"><label>Bet Amount</label><input type="number" id="keno_bet_amount" value="10"></div>
+                    <button id="keno_draw_btn" class="btn btn-gold" style="padding:16px;">Start Draw</button>
+                </div>
+            </div>
+
+        </div> <!-- End Pages Area -->
+
+        <!-- BOTTOM NAVIGATION -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showPage('dashboard-page')" id="nav-dashboard">
+                <div class="nav-icon">🏠</div> 
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="showPage('refer-page')" id="nav-refer">
+                <div class="nav-icon">👥</div> 
+                <span>Refer</span>
+            </div>
+            <div class="nav-item" onclick="showPage('account-page')" id="nav-account">
+                <div class="nav-icon">👤</div> 
+                <span>Account</span>
+            </div>
+        </div>
+
+        <a href="#" id="logout-link" style="display:none;"></a>
+
+        <!-- DIALOGS -->
+        <!-- Deposit Dialog -->
+        <div id="deposit-dialog-overlay" class="dialog-overlay">
+            <div class="dialog-box">
+                <button id="close-deposit-dialog" class="dialog-close-btn">×</button>
+                <h2>Deposit Funds</h2>
+                <div class="input-group">
+                    <label>Pay to UPI ID:</label>
+                    <div style="display:flex; justify-content:space-between; background:var(--bg-input); padding:15px; border-radius:10px; border:1px solid var(--gold);">
+                        <span id="upi-id-text" style="color:var(--gold); font-weight:700;">nishantkumar23@fam</span>
+                        <button id="copy-upi-btn" style="background:none; border:none; color:#fff; cursor:pointer; font-size:16px;">📋</button>
+                    </div>
+                </div>
+                <div class="input-group"><label>Amount Paid (Min ₹100)</label><input type="number" id="deposit-amount" placeholder="Enter amount"></div>
+                <div class="input-group"><label>UTR / Transaction ID</label><input type="text" id="deposit-utr" placeholder="12 digit UTR"></div>
+                <button id="submit-deposit-btn" class="btn btn-gold">Submit Request</button>
+            </div>
+        </div>
+
+        <!-- Withdraw Dialog -->
+        <div id="withdraw-dialog-overlay" class="dialog-overlay">
+            <div class="dialog-box">
+                <button id="close-withdraw-dialog" class="dialog-close-btn">×</button>
+                <h2>Withdraw Funds</h2>
+                <p style="font-size:13px; color:var(--accent-red); margin-bottom:20px; font-weight:500;">*Min ₹100 deposit required to unlock withdraw</p>
+                <div class="input-group"><label>UPI ID</label><input type="text" id="withdraw-upi" placeholder="yourname@bank"></div>
+                <div class="input-group"><label>Amount (Min ₹100)</label><input type="number" id="withdraw-amount" placeholder="Enter amount"></div>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Available: ₹<span id="withdraw-dialog-balance">0.00</span></p>
+                <button id="submit-withdraw-btn" class="btn btn-gold">Submit Request</button>
+            </div>
+        </div>
+
+        <!-- Withdraw Confirm Dialog -->
+        <div id="withdraw-confirm-dialog-overlay" class="dialog-overlay" style="z-index: 3001;">
+            <div class="dialog-box">
+                <h2>Confirm Withdrawal</h2>
+                <p style="font-size:14px; margin: 20px 0;">Withdraw <strong id="confirm-withdraw-amount" style="color:var(--gold);"></strong> to <strong id="confirm-withdraw-upi" style="color:var(--gold);"></strong>?</p>
+                <div style="display:flex; gap:15px;">
+                    <button id="cancel-withdraw-confirmation" class="btn btn-red">Cancel</button>
+                    <button id="confirm-withdraw-btn" class="btn btn-green">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CT Confirm Bet Dialog -->
+        <div id="ct-confirm-dialog-overlay" class="dialog-overlay" style="z-index: 3001;">
+            <div class="dialog-box">
+                <h2>Confirm Bet</h2>
+                <p style="font-size:14px; margin: 20px 0;">Bet <strong id="confirm-ct-bet-amount" style="color:var(--gold);"></strong> on <strong id="confirm-ct-bet-selection" style="color:var(--gold);"></strong>?</p>
+                <div style="display:flex; gap:15px;">
+                    <button id="cancel-ct-confirmation" class="btn btn-red">Cancel</button>
+                    <button id="confirm-ct-bet-btn" class="btn btn-green">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CT How to play Dialog -->
+        <div id="ct-how-to-play-overlay" class="dialog-overlay" style="z-index: 3002;">
+            <div class="dialog-box" style="text-align:left;">
+                <button id="close-how-to-play-dialog" class="dialog-close-btn">×</button>
+                <h2 style="text-align:center;">How to Play</h2>
+                <div style="max-height:60vh; overflow-y:auto; font-size:13px; color:var(--text-muted); line-height:1.6;">
+                    <p><strong>Colors (Green/Red):</strong> 2x bet</p>
+                    <p><strong>Violet:</strong> 4.5x bet (if 0 or 5)</p>
+                    <p><strong>Numbers:</strong> 9x bet</p>
+                    <p><strong>Size:</strong> 2x bet</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CT Result Dialog -->
+        <div id="ct_dialog_overlay" class="dialog-overlay">
+            <div class="dialog-box win-dialog" style="display:none;">
+                <h2 style="color:var(--accent-green); font-size:40px; margin-bottom:5px;">🎉</h2>
+                <h2>Congratulations!</h2>
+                <p style="font-size:13px; color:var(--text-muted);">Result: <span id="ct_win_dialog_color"></span> <span id="ct_win_dialog_number"></span></p>
+                <h3 id="ct_win_dialog_bonus" style="color:var(--accent-green); font-size:32px; margin:20px 0;"></h3>
+                <button class="btn btn-gold" onclick="ct_hideDialog()">Continue</button>
+            </div>
+            <div class="dialog-box loss-dialog" style="display:none;">
+                <h2 style="color:var(--accent-red); font-size:40px; margin-bottom:5px;">😢</h2>
+                <h2>Better Luck Next Time</h2>
+                <p style="font-size:13px; color:var(--text-muted);">Result: <span id="ct_loss_dialog_color"></span> <span id="ct_loss_dialog_number"></span></p>
+                <h3 id="ct_loss_dialog_amount" style="color:var(--accent-red); font-size:32px; margin:20px 0;"></h3>
+                <button class="btn btn-gold" onclick="ct_hideDialog()">Continue</button>
+            </div>
+        </div>
+
+        <!-- Mines Result Dialog -->
+        <div id="mines_dialog_overlay" class="dialog-overlay">
+            <div class="dialog-box" style="display:none;" id="mines_win_box">
+                <h2 style="color:var(--accent-green); font-size:40px; margin-bottom:5px;">💎</h2>
+                <h2>Cashed Out!</h2>
+                <h3 id="mines_win_dialog_profit" style="color:var(--accent-green); font-size:32px; margin:20px 0;"></h3>
+                <button class="btn btn-gold" onclick="mines_hideDialog()">Awesome</button>
+            </div>
+            <div class="dialog-box" style="display:none;" id="mines_loss_box">
+                <h2 style="color:var(--accent-red); font-size:40px; margin-bottom:5px;">💣</h2>
+                <h2>Boom! Game Over</h2>
+                <h3 id="mines_loss_dialog_amount" style="color:var(--accent-red); font-size:32px; margin:20px 0;"></h3>
+                <button class="btn btn-gold" onclick="mines_hideDialog()">Try Again</button>
+            </div>
+        </div>
+
+        <!-- Generic Dialog -->
+        <div id="generic_dialog_overlay" class="dialog-overlay">
+            <div class="dialog-box">
+                <div id="generic_dialog_icon" style="font-size:50px; margin-bottom:10px;"></div>
+                <h2 id="generic_dialog_title"></h2>
+                <p id="generic_dialog_label" style="font-size:13px; color:var(--text-muted);"></p>
+                <h3 id="generic_dialog_amount" style="font-size:32px; margin:20px 0;"></h3>
+                <button class="btn btn-gold" onclick="hideGenericDialog()">Close</button>
+            </div>
+        </div>
+
+    </div> <!-- End Main Wrapper -->
+
+<script>
+    // =========== SOUND EFFECT ENGINE ===========
+    let isMuted = false;
+    const soundEffects = {
+        click: new Audio('https://cdn.pixabay.com/download/audio/2021/08/04/audio_bb630cc098.mp3'),
+        bet: new Audio('https://cdn.pixabay.com/download/audio/2022/03/07/audio_2747a32a2d.mp3'),
+        win: new Audio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_2b68c40131.mp3'),
+        lose: new Audio('https://cdn.pixabay.com/download/audio/2022/03/10/audio_c970a047a2.mp3'),
+        gem: new Audio('https://cdn.pixabay.com/download/audio/2022/01/18/audio_7354de7365.mp3'),
+        bomb: new Audio('https://cdn.pixabay.com/download/audio/2021/08/04/audio_12b0c342f7.mp3'),
+        cashout: new Audio('https://cdn.pixabay.com/download/audio/2022/03/07/audio_2747a32a2d.mp3'),
+        tick: new Audio('https://cdn.pixabay.com/download/audio/2022/11/22/audio_2c8a3ce2b9.mp3'),
+        pop: new Audio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_1731a6136a.mp3'),
+        spinLoop: new Audio('https://cdn.pixabay.com/download/audio/2022/07/16/audio_a168c48a7b.mp3'),
+        reelStop: new Audio('https://cdn.pixabay.com/download/audio/2022/03/13/audio_23c893d56a.mp3'),
+        inflateLoop: new Audio('https://cdn.pixabay.com/download/audio/2022/08/03/audio_92de418d10.mp3'),
+        kenoDraw: new Audio('https://cdn.pixabay.com/download/audio/2021/08/04/audio_165a898a96.mp3'),
+    };
+    soundEffects.spinLoop.loop = true;
+    soundEffects.inflateLoop.loop = true;
+
+    function playSound(soundName) {
+        if (isMuted || !soundEffects[soundName]) return;
+        const sound = soundEffects[soundName];
+        sound.currentTime = 0;
+        sound.play().catch(e => {}); 
+    }
+    function stopSound(soundName) {
+        if (!soundEffects[soundName]) return;
+        const sound = soundEffects[soundName];
+        sound.pause();
+        sound.currentTime = 0;
+    }
+
+    // =========== GLOBAL & FIREBASE SCRIPT ===========
+    let activeInterval = null;
+    let currentUserUid = null;
+    let currentBalance = 0;
+    let db, auth;
+    let pendingCtBet = null;
+    let activeGameIntervals = [];
+
+    let my_ct_historyListenerActive = false, ct_historyListenerActive = false;
+    let leaderboardListenerActive = false, transactionListenerActive = false, balanceListenerActive = false;
+
+    const walletBalanceEl = document.getElementById("wallet_balance");
+    const transactionHistoryBody = document.getElementById("transaction_history_body");
+
+    // 🔥 FIREBASE CONFIG 🔥
+    const firebaseConfig = {
+        apiKey: "AIzaSyDO9RoLM6ZtJXiwNIG0c9soZEsSDOUh6pc",
+        authDomain: "global-98f25.firebaseapp.com",
+        databaseURL: "https://global-98f25-default-rtdb.firebaseio.com",
+        projectId: "global-98f25",
+        storageBucket: "global-98f25.firebasestorage.app",
+        messagingSenderId: "18868844294",
+        appId: "1:18868844294:web:416125c6e19f1f5dcc9087"
+    };
+
+    if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+    auth = firebase.auth();
+    db = firebase.database();
+
+    // =========== BALANCE & TRANSACTIONS ===========
+    async function updateBalance(amount, description) {
+        if (!currentUserUid) return { committed: false, newBalance: 0 };
+        const userRef = db.ref('users/' + currentUserUid);
+        const { committed, snapshot } = await userRef.child('balance').transaction(currentBal => {
+            if (amount < 0 && (currentBal || 0) < Math.abs(amount)) { return; }
+            return (currentBal || 0) + amount;
+        });
+        if (committed && description) {
+            const date = new Date();
+            const formattedDate = `${date.getDate()}/${date.getMonth()+1} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+            userRef.child('transactions').push({ description, amount, date: formattedDate, timestamp: firebase.database.ServerValue.TIMESTAMP });
+        }
+        return { committed, newBalance: snapshot.val() };
+    }
+    
+    function generateReferCode() {
+        return Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+
+    function initializeUserData(uid) {
+        currentUserUid = uid;
+        const userRef = db.ref('users/' + uid);
+        
+        userRef.once('value', snapshot => { 
+            if (!snapshot.exists()) { 
+                // NEW USER: SIGNUP BONUS ₹50
+                const myReferCode = generateReferCode();
+                const enteredReferCode = document.getElementById('signup-refer').value.trim().toUpperCase();
+                
+                userRef.set({ 
+                    balance: 50, 
+                    totalDeposit: 0, 
+                    phone: document.getElementById('signup-phone').value,
+                    referCode: myReferCode,
+                    referredBy: enteredReferCode || null
+                });
+                
+                if (enteredReferCode) {
+                    db.ref('referrals').child(enteredReferCode).push({
+                        uid: uid,
+                        phone: document.getElementById('signup-phone').value,
+                        deposited: 0,
+                        timestamp: firebase.database.ServerValue.TIMESTAMP
+                    });
+                }
+
+                const date = new Date();
+                const formattedDate = `${date.getDate()}/${date.getMonth()+1} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                userRef.child('transactions').push({ 
+                    description: 'Signup Bonus 🎉', amount: 50, date: formattedDate, timestamp: firebase.database.ServerValue.TIMESTAMP 
+                });
+                setTimeout(() => { alert('🎉 Welcome! Aapko ₹50 ka signup bonus mila hai!'); }, 1500);
+            } else {
+                if (snapshot.val().totalDeposit === undefined) {
+                    userRef.child('totalDeposit').set(0);
+                }
+                if(!snapshot.val().referCode) {
+                    const newCode = generateReferCode();
+                    userRef.child('referCode').set(newCode);
+                    document.getElementById('my-refer-code').textContent = newCode;
+                } else {
+                    document.getElementById('my-refer-code').textContent = snapshot.val().referCode;
+                }
+            }
+        });
+
+        if (!balanceListenerActive) {
+            balanceListenerActive = true;
+            userRef.child('balance').on('value', snapshot => {
+                currentBalance = snapshot.val() || 0;
+                const formattedBalance = currentBalance.toFixed(2);
+                if (walletBalanceEl) walletBalanceEl.textContent = formattedBalance;
+                document.querySelectorAll('.game-balance-value').forEach(el => { el.textContent = '₹' + formattedBalance; });
+                const withdrawDialogBalanceEl = document.getElementById('withdraw-dialog-balance');
+                if (withdrawDialogBalanceEl) { withdrawDialogBalanceEl.textContent = formattedBalance; }
+            });
+        }
+        
+        if (!transactionListenerActive) {
+            transactionListenerActive = true;
+            const transactionsRef = userRef.child('transactions').orderByChild('timestamp').limitToLast(20);
+            if (transactionHistoryBody) transactionHistoryBody.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted);">Loading...</div>`;
+            
+            transactionsRef.on('value', snapshot => {
+                if (!transactionHistoryBody) return;
+                transactionHistoryBody.innerHTML = ""; let transactions = [];
+                snapshot.forEach(childSnapshot => { transactions.push(childSnapshot.val()); });
+                if (transactions.length === 0) { 
+                    transactionHistoryBody.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:12px;">No transactions yet.</div>'; 
+                    return; 
+                }
+                transactions.reverse().forEach(tx => { 
+                    const isCredit = tx.amount > 0;
+                    transactionHistoryBody.innerHTML += `
+                    <div class="history-item">
+                        <div class="details">
+                            <h4>${tx.description}</h4>
+                            <p>${tx.date || 'Just now'}</p>
+                        </div>
+                        <div class="amount ${isCredit ? 'text-green' : 'text-red'}">
+                            ${isCredit ? '+' : ''}₹${tx.amount.toFixed(2)}
+                        </div>
+                    </div>`;
+                });
+            });
+        }
+
+        if (!my_ct_historyListenerActive) {
+            my_ct_historyListenerActive = true;
+            const myCtHistoryRef = userRef.child('my_ct_history').orderByChild('period').limitToLast(50);
+            myCtHistoryRef.on('value', snapshot => {
+                const myHistoryBody = document.getElementById('ct_my_history_body'); if (!myHistoryBody) return;
+                myHistoryBody.innerHTML = ''; let history = [];
+                snapshot.forEach(child => { history.push(child.val()); });
+                history.reverse().forEach(bet => {
+                    const resultText = bet.result === 'waiting' ? 'Wait' : (bet.result > 0 ? `<span style="color:var(--accent-green)">+${bet.result.toFixed(2)}</span>` : `<span style="color:var(--accent-red)">${bet.result.toFixed(2)}</span>`);
+                    myHistoryBody.innerHTML += `<tr><td>${bet.period.slice(-4)}</td><td>${bet.value}</td><td>${bet.amount.toFixed(2)}</td><td class="result">${resultText}</td></tr>`;
+                });
+            });
+        }
+    }
+
+    // =========== DAILY GIFT CODE CLAIM FUNCTION ===========
+    window.claimGiftCode = function() {
+        const input = document.getElementById('gift-code-input');
+        const code = input.value.trim().toUpperCase();
+        
+        if(!code) return alert("Please enter a gift code.");
+        if(!currentUserUid) return alert("Login required.");
+
+        // Aaj ki date nikalo (DD-MM-YYYY)
+        const today = new Date();
+        const todayStr = `${today.getDate().toString().padStart(2, '0')}-${(today.getMonth()+1).toString().padStart(2, '0')}-${today.getFullYear()}`;
+
+        const codeRef = db.ref('gift_codes/' + code);
+        const userClaimRef = db.ref('users/' + currentUserUid + '/claimed_codes/' + code);
+
+        userClaimRef.once('value').then(claimSnap => {
+            // Check agar user ne aaj claim kar liya hai
+            if(claimSnap.exists() && claimSnap.val() === todayStr) {
+                return alert("Aap aaj ka code already claim kar chuke hain! Kal dobara try karein.");
+            }
+
+            codeRef.once('value').then(codeSnap => {
+                if(!codeSnap.exists()) {
+                    return alert("Invalid Gift Code!");
+                }
+
+                const amount = codeSnap.val().amount;
+                if(!amount || amount <= 0) {
+                    return alert("This gift code is expired.");
+                }
+
+                // Add balance
+                updateBalance(amount, `Daily Bonus Claimed 🎁`).then(res => {
+                    if(res.committed) {
+                        userClaimRef.set(todayStr); // Save today's date so they can't claim again today
+                        input.value = '';
+                        playSound('win');
+                        showGenericDialog(true, "Code Claimed!", "Bonus Added", `+₹${amount.toFixed(2)}`);
+                    }
+                });
+            });
+        });
+    };
+
+    // Load Refer Page Stats
+    function loadReferData() {
+        if(!currentUserUid) return;
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const refCode = urlParams.get('ref');
+        if(refCode && document.getElementById('signup-refer').value === '') {
+            document.getElementById('signup-refer').value = refCode;
+        }
+
+        db.ref('users/'+currentUserUid+'/referCode').once('value').then(snap => {
+            const code = snap.val();
+            if(!code) return;
+            
+            const referLink = window.location.origin + window.location.pathname + '?ref=' + code;
+            document.getElementById('my-refer-link').value = referLink;
+
+            db.ref('referrals/'+code).on('value', refSnap => {
+                let totalRegistered = 0, totalDepositedUsers = 0, totalDepositAmount = 0;
+                if(refSnap.exists()){
+                    refSnap.forEach(child => {
+                        totalRegistered++;
+                        const data = child.val();
+                        if(data.deposited > 0){
+                            totalDepositedUsers++;
+                            totalDepositAmount += data.deposited;
+                        }
+                    });
+                }
+                document.getElementById('ref-total-registered').textContent = totalRegistered;
+                document.getElementById('ref-total-deposited').textContent = totalDepositedUsers;
+                document.getElementById('ref-total-amount').textContent = `₹${totalDepositAmount.toFixed(2)}`;
+            });
+        });
+    }
+
+    // =========== AUTH & ROUTING ===========
+    document.getElementById('show-signup').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('login-form').style.display = 'none'; document.getElementById('signup-form').style.display = 'block'; });
+    document.getElementById('show-login').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('signup-form').style.display = 'none'; document.getElementById('login-form').style.display = 'block'; });
+    
+    document.getElementById('signup-btn').addEventListener('click', (e) => { 
+        e.preventDefault(); 
+        const phone = document.getElementById('signup-phone').value.trim(); 
+        const password = document.getElementById('signup-password').value; 
+        const errorEl = document.getElementById('signup-error'); 
+        errorEl.style.display = 'none'; 
+
+        if(phone.length !== 10 || isNaN(phone)) {
+            errorEl.textContent = "Please enter a valid 10-digit mobile number.";
+            errorEl.style.display = 'block';
+            return;
+        }
+        if(password.length < 6) {
+            errorEl.textContent = "Password must be at least 6 characters.";
+            errorEl.style.display = 'block';
+            return;
+        }
+
+        const fakeEmail = phone + "@prohub.com";
+        auth.createUserWithEmailAndPassword(fakeEmail, password).catch((error) => { 
+            if(error.code === 'auth/email-already-in-use') {
+                errorEl.textContent = "This mobile number is already registered. Please Login.";
+            } else {
+                errorEl.textContent = error.message; 
+            }
+            errorEl.style.display = 'block'; 
+        }); 
+    });
+
+    document.getElementById('login-btn').addEventListener('click', (e) => { 
+        e.preventDefault(); 
+        const phone = document.getElementById('login-phone').value.trim(); 
+        const password = document.getElementById('login-password').value; 
+        const errorEl = document.getElementById('login-error'); 
+        errorEl.style.display = 'none'; 
+
+        if(phone.length !== 10 || isNaN(phone)) {
+            errorEl.textContent = "Please enter a valid 10-digit mobile number.";
+            errorEl.style.display = 'block';
+            return;
+        }
+
+        const fakeEmail = phone + "@prohub.com";
+        auth.signInWithEmailAndPassword(fakeEmail, password).catch((error) => { 
+            if(error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+                errorEl.textContent = "Invalid Number or Password!";
+            } else {
+                errorEl.textContent = error.message; 
+            }
+            errorEl.style.display = 'block'; 
+        }); 
+    });
+
+    document.getElementById('logout-link').addEventListener('click', (e) => { e.preventDefault(); auth.signOut(); location.reload(); });
+
+    auth.onAuthStateChanged(user => {
+        document.getElementById('loader-overlay').style.display = 'none';
+        const authContainer = document.getElementById('auth-container'), appWrapper = document.getElementById('app-wrapper');
+        
+        if (user) {
+            authContainer.style.display = 'none'; appWrapper.style.display = 'flex';
+            initializeUserData(user.uid);
+            initializeDepositDialog(); initializeWithdrawDialog(); initializeCtConfirmDialog();
+            
+            const displayPhone = user.email.split('@')[0];
+            document.getElementById('user-phone-display').textContent = displayPhone;
+            document.getElementById('account-phone').textContent = displayPhone;
+            document.getElementById('account-uid').textContent = `ID: ${user.uid.slice(0, 8).toUpperCase()}`;
+            
+            loadReferData();
+
+        } else {
+            authContainer.style.display = 'flex'; appWrapper.style.display = 'none';
+            currentUserUid = null;
+        }
+    });
+
+    window.showPage = function(pageId) {
+        if (window.stopAllGames) stopAllGames();
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById(pageId).classList.add("active");
+        
+        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+        if(pageId === 'dashboard-page') document.getElementById('nav-dashboard').classList.add('active');
+        if(pageId === 'refer-page') document.getElementById('nav-refer').classList.add('active');
+        if(pageId === 'account-page') document.getElementById('nav-account').classList.add('active');
+
+        switch (pageId) {
+            case "color-trading-page": startColorTradingGame(); break;
+            case "mines-game-page": startMinesGame(); break;
+            case "leaderboard-page": startLeaderboard(); break;
+            case "hotline-page": startHotlineGame(); break;
+            case "balloon-page": startBalloonGame(); break;
+            case "keno-page": startKenoGame(); break;
+        }
+    }
+
+    window.copyText = function(elementId, type) {
+        const text = document.getElementById(elementId).value || document.getElementById(elementId).textContent;
+        if(text && text !== "LOADING..." && text !== "Loading...") {
+            navigator.clipboard.writeText(text);
+            alert(type + " Copied!");
+        }
+    }
+
+    window.shareReferLink = function() {
+        const link = document.getElementById('my-refer-link').value;
+        if(link && link !== "Loading...") {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Join Pro Hub',
+                    text: 'Sign up using my link and we both get ₹10 bonus!',
+                    url: link
+                }).catch(console.error);
+            } else {
+                copyText('my-refer-link', 'Referral Link');
+            }
+        }
+    }
+
+    // =========== DIALOGS (DEPOSIT & WITHDRAW) ===========
+    window.openDepositDialog = function() {
+        document.getElementById("deposit-dialog-overlay").classList.add("show");
+    };
+    
+    window.openWithdrawDialog = function() {
+        document.getElementById("withdraw-dialog-balance").textContent = currentBalance.toFixed(2);
+        document.getElementById("withdraw-dialog-overlay").classList.add("show");
+    };
+
+    function initializeDepositDialog(){
+        document.getElementById("close-deposit-dialog").addEventListener("click", ()=> document.getElementById("deposit-dialog-overlay").classList.remove("show"));
+        
+        document.getElementById("copy-upi-btn").addEventListener("click", ()=>{
+            navigator.clipboard.writeText(document.getElementById("upi-id-text").textContent);
+            alert("UPI Copied!");
+        });
+
+        document.getElementById("submit-deposit-btn").addEventListener("click", ()=>{
+            const amt = parseFloat(document.getElementById("deposit-amount").value);
+            const utr = document.getElementById("deposit-utr").value.trim();
+            if(isNaN(amt) || amt < 100) return alert("Min deposit ₹100");
+            if(!utr || utr.length < 12) return alert("Enter valid 12-digit UTR");
+            if(!currentUserUid) return alert("Login required");
+            
+            db.ref("deposit_requests/"+currentUserUid).push().set({
+                amount: amt, utr: utr, status: "pending", timestamp: firebase.database.ServerValue.TIMESTAMP, userPhone: auth.currentUser.email.split('@')[0]
+            }).then(()=>{
+                alert("Deposit Request Submitted!");
+                document.getElementById("deposit-dialog-overlay").classList.remove("show");
+            });
+        });
+    }
+
+    function initializeWithdrawDialog(){
+        document.getElementById("close-withdraw-dialog").addEventListener("click", ()=> document.getElementById("withdraw-dialog-overlay").classList.remove("show"));
+
+        document.getElementById("submit-withdraw-btn").addEventListener("click", ()=>{
+            const upi = document.getElementById("withdraw-upi").value.trim();
+            const amt = parseFloat(document.getElementById("withdraw-amount").value);
+            if(!currentUserUid) return alert("Login required");
+
+            db.ref('users/'+currentUserUid+'/totalDeposit').once('value').then(snap=>{
+                const totalDep = snap.val() || 0;
+                if(totalDep < 100){
+                    return alert(`Withdraw locked!\nAapne abhi tak ₹${totalDep} deposit nahi kiya hai. Withdraw ke liye pehle ₹100 deposit karke admin se approve karwana hoga.`);
+                }
+                if(!upi.includes("@")) return alert("Enter valid UPI ID");
+                if(isNaN(amt) || amt < 100) return alert("Min withdrawal ₹100");
+                if(amt > currentBalance) return alert("Insufficient balance");
+
+                document.getElementById("confirm-withdraw-amount").textContent = `₹${amt}`;
+                document.getElementById("confirm-withdraw-upi").textContent = upi;
+                document.getElementById("withdraw-dialog-overlay").classList.remove("show");
+                document.getElementById("withdraw-confirm-dialog-overlay").classList.add("show");
+            });
+        });
+
+        document.getElementById("cancel-withdraw-confirmation").addEventListener("click", ()=>{
+            document.getElementById("withdraw-confirm-dialog-overlay").classList.remove("show");
+        });
+
+        document.getElementById("confirm-withdraw-btn").addEventListener("click", async ()=>{
+            const upi = document.getElementById("withdraw-upi").value.trim();
+            const amt = parseFloat(document.getElementById("withdraw-amount").value);
+            const btn = document.getElementById("confirm-withdraw-btn");
+            btn.textContent = "Processing..."; btn.disabled = true;
+
+            const { committed } = await updateBalance(-amt, "Withdrawal Request");
+            if(committed){
+                await db.ref("withdraw_requests/"+currentUserUid).push().set({
+                    upiNumber: upi, amount: amt, status: "pending", timestamp: firebase.database.ServerValue.TIMESTAMP, userPhone: auth.currentUser.email.split('@')[0]
+                });
+                alert("Withdraw Request Submitted!");
+            } else {
+                alert("Failed! Insufficient balance.");
+            }
+            btn.textContent = "Confirm"; btn.disabled = false;
+            document.getElementById("withdraw-confirm-dialog-overlay").classList.remove("show");
+        });
+    }
+
+    // =========== LEADERBOARD ===========
+    function startLeaderboard(){
+        if(leaderboardListenerActive) return;
+        const tbody = document.getElementById("leaderboard_body");
+        if(!tbody) return;
+        leaderboardListenerActive = true;
+        tbody.innerHTML = '<tr><td colspan="3">Loading...</td></tr>';
+        
+        db.ref("users").orderByChild("balance").limitToLast(10).on("value", snap=>{
+            let arr = [];
+            snap.forEach(c => { const v = c.val(); if(v.balance > 0) arr.unshift(v); });
+            tbody.innerHTML = "";
+            if(arr.length === 0) return tbody.innerHTML = '<tr><td colspan="3">No players yet.</td></tr>';
+            arr.forEach((u, i)=>{
+                const phone = u.phone || "User";
+                const maskedPhone = phone.substring(0, 4) + "***" + phone.substring(7);
+                tbody.innerHTML += `<tr><td>${i+1}</td><td>${maskedPhone}</td><td style="color:var(--gold); font-weight:700;">₹${u.balance.toFixed(2)}</td></tr>`;
+            });
+        });
+    }
+
+    // =========== COLOR TRADING ===========
+    const ct_els = {
+        timer: document.getElementById("ct_timer"), period: document.getElementById("ct_period"),
+        betAmountInput: document.getElementById("ct_bet_amount"), numberGrid: document.getElementById("ct_number_grid"),
+        gameHistoryBody: document.getElementById("ct_game_history_body"),
+        dialogOverlay: document.getElementById("ct_dialog_overlay"),
+        winDialog: document.querySelector("#ct_dialog_overlay .win-dialog"),
+        lossDialog: document.querySelector("#ct_dialog_overlay .loss-dialog")
+    };
+    
+    let ct_periodId, ct_countdown, ct_isRoundEnding = false;
+
+    document.getElementById('ct_how_to_play_btn').addEventListener('click', ()=> document.getElementById('ct-how-to-play-overlay').classList.add('show'));
+    document.getElementById('close-how-to-play-dialog').addEventListener('click', ()=> document.getElementById('ct-how-to-play-overlay').classList.remove('show'));
+    document.querySelectorAll('.ct-history-tabs .tab').forEach(tab => {
+        tab.addEventListener('click', ()=>{
+            document.querySelectorAll('.ct-history-tabs .tab').forEach(t=>t.classList.remove('active'));
+            document.querySelectorAll('.ct-history-content').forEach(c=>c.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.tab).classList.add('active');
+        });
+    });
+    
+    document.getElementById('ct_auto_toggle').addEventListener('change', (e)=>{
+        document.getElementById('ct_auto_panel').style.display = e.target.checked ? 'block' : 'none';
+        if(!e.target.checked && window.ct_stopAutoPlay) window.ct_stopAutoPlay();
+    });
+    document.getElementById('ct_auto_action_btn').addEventListener('click', ()=>{
+        if(window.ct_isAutoPlaying) window.ct_stopAutoPlay("Auto-play stopped.");
+        else startCtAutoPlay();
+    });
+
+    let ct_isAutoPlaying = false, ct_autoRoundsLeft = 0;
+    function startCtAutoPlay(){
+        const rounds = parseInt(document.getElementById('ct_auto_rounds').value);
+        const amt = parseFloat(ct_els.betAmountInput.value);
+        if(isNaN(rounds) || rounds < 1) return alert("Invalid rounds");
+        if(isNaN(amt) || amt <= 0 || amt > currentBalance) return alert("Invalid amount");
+        
+        ct_isAutoPlaying = true;
+        ct_autoRoundsLeft = rounds;
+        const btn = document.getElementById('ct_auto_action_btn');
+        btn.textContent = `Running... (${ct_autoRoundsLeft})`; btn.className = "btn btn-red";
+        document.getElementById('ct_auto_toggle').disabled = true;
+        ct_els.betAmountInput.disabled = true;
+    }
+    window.ct_stopAutoPlay = function(msg){
+        ct_isAutoPlaying = false;
+        const btn = document.getElementById('ct_auto_action_btn');
+        btn.textContent = "Start Auto Play"; btn.className = "btn btn-gold";
+        document.getElementById('ct_auto_toggle').disabled = false;
+        ct_els.betAmountInput.disabled = false;
+        if(msg) alert(msg);
+    }
+
+    function initializeCtConfirmDialog(){
+        document.getElementById("cancel-ct-confirmation").addEventListener("click", ()=> {
+            document.getElementById("ct-confirm-dialog-overlay").classList.remove("show");
+            pendingCtBet = null;
+        });
+        document.getElementById("confirm-ct-bet-btn").addEventListener("click", async ()=>{
+            if(pendingCtBet){
+                const btn = document.getElementById("confirm-ct-bet-btn");
+                btn.textContent = "Wait..."; btn.disabled = true;
+                await ct_executeBetTransaction(pendingCtBet.type, pendingCtBet.value, pendingCtBet.amount);
+                btn.textContent = "Confirm"; btn.disabled = false;
+                document.getElementById("ct-confirm-dialog-overlay").classList.remove("show");
+            }
+        });
+    }
+
+    async function ct_executeBetTransaction(type, value, amount){
+        try{
+            const { committed } = await updateBalance(-amount, `CT Bet: ${value}`);
+            if(!committed) return alert("Insufficient funds!");
+            playSound('bet');
+            const betData = { period: ct_periodId, type, value, amount, result: "waiting", timestamp: firebase.database.ServerValue.TIMESTAMP };
+            await db.ref(`users/${currentUserUid}/my_ct_history`).push(betData);
+            return true;
+        }catch(e){ return false; }
+    }
+
+    function ct_hideDialog(){
+        ct_els.dialogOverlay.classList.remove("show");
+        ct_isRoundEnding = false;
+        startColorTradingGame();
+    }
+
+    function ct_placeBet(type, value){
+        if(ct_countdown <= 5 || ct_isRoundEnding) return alert("Bets closed for this round.");
+        const amount = parseFloat(ct_els.betAmountInput.value);
+        if(isNaN(amount) || amount <= 0) return alert("Invalid amount");
+        if(amount > currentBalance) return alert("Insufficient balance");
+        
+        pendingCtBet = { type, value, amount };
+        document.getElementById("confirm-ct-bet-amount").textContent = `₹${amount}`;
+        document.getElementById("confirm-ct-bet-selection").textContent = value;
+        document.getElementById("ct-confirm-dialog-overlay").classList.add("show");
+    }
+
+    function startColorTradingGame(){
+        if(ct_isRoundEnding) return;
+        if(!ct_els.numberGrid.dataset.init){
+            ct_els.numberGrid.innerHTML = '';
+            for(let i=0; i<=9; i++){
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-outline';
+                btn.style.padding = '15px 0';
+                btn.textContent = i;
+                btn.onclick = () => ct_placeBet("number", i);
+                ct_els.numberGrid.appendChild(btn);
+            }
+            ct_els.numberGrid.dataset.init = "true";
+        }
+
+        clearInterval(activeInterval);
+        const d = new Date();
+        ct_periodId = `${d.getFullYear()}${(d.getMonth()+1).toString().padStart(2,"0")}${d.getDate().toString().padStart(2,"0")}${String(Math.floor(d.getUTCHours()*60+d.getUTCMinutes())).padStart(4,"0")}`;
+        ct_els.period.textContent = `Period: ${ct_periodId}`;
+        ct_countdown = 60 - d.getSeconds();
+        ct_isRoundEnding = false;
+
+        activeInterval = setInterval(()=>{
+            ct_countdown--;
+            ct_els.timer.textContent = `00:${(ct_countdown%60).toString().padStart(2,"0")}`;
+            ct_els.timer.style.color = ct_countdown <= 5 ? "var(--accent-red)" : "var(--gold)";
+            
+            if(ct_isAutoPlaying && ct_countdown === 15){
+                const strat = document.getElementById('ct_auto_strategy').value;
+                let t = "color", v = "Green";
+                if(strat === "Red") v = "Red";
+                if(strat === "Violet") v = "Violet";
+                if(strat === "Big") { t="size"; v="Big"; }
+                if(strat === "Small") { t="size"; v="Small"; }
+                if(strat === "random_color") v = ["Green","Red","Violet"][Math.floor(3*Math.random())];
+                if(strat === "random_number") { t="number"; v=Math.floor(10*Math.random()); }
+                
+                ct_executeBetTransaction(t, v, parseFloat(ct_els.betAmountInput.value)).then(res=>{
+                    if(res) {
+                        ct_autoRoundsLeft--;
+                        document.getElementById('ct_auto_action_btn').textContent = `Running... (${ct_autoRoundsLeft})`;
+                        if(ct_autoRoundsLeft <= 0) window.ct_stopAutoPlay("Auto-play finished.");
+                    } else {
+                        window.ct_stopAutoPlay("Insufficient balance.");
+                    }
+                });
+            }
+
+            if(ct_countdown <= 0){
+                clearInterval(activeInterval);
+                ct_endRound();
+            }
+        }, 1000);
+
+        if(!ct_historyListenerActive){
+            ct_historyListenerActive = true;
+            db.ref('ct_game_history').orderByKey().limitToLast(10).on('value', snap=>{
+                ct_els.gameHistoryBody.innerHTML = '';
+                let arr = []; snap.forEach(c=>arr.push(c.val()));
+                arr.reverse().forEach(g=>{
+                    ct_els.gameHistoryBody.innerHTML += `<tr><td>${g.period.slice(-4)}</td><td style="color:var(--gold); font-weight:bold;">${g.winNum}</td><td>${g.winSize}</td></tr>`;
+                });
+            });
+        }
+    }
+
+    async function ct_endRound(){
+        if(ct_isRoundEnding) return;
+        ct_isRoundEnding = true;
+        let winNum = Math.floor(10*Math.random()); 
+        let winColors = winNum === 0 ? ["Red","Violet"] : winNum === 5 ? ["Green","Violet"] : winNum % 2 === 0 ? ["Red"] : ["Green"];
+        let winSize = winNum >= 5 ? "Big" : "Small";
+        
+        await db.ref(`ct_game_history/${ct_periodId}`).set({ period: ct_periodId, winNum, winSize, winColors });
+        
+        let net = 0;
+        const r = await db.ref(`users/${currentUserUid}/my_ct_history`).orderByChild("period").equalTo(ct_periodId).once("value");
+        
+        if(r.exists()){
+            r.forEach(async c => {
+                const bet = c.val(); let win = false; let mult = 2;
+                if(bet.type === 'color' && winColors.includes(bet.value)) { win = true; if(bet.value === 'Violet') mult = 4.5; }
+                if(bet.type === 'number' && winNum == bet.value) { win = true; mult = 9; }
+                if(bet.type === 'size' && winSize === bet.value) { win = true; }
+                
+                let change = -bet.amount;
+                if(win) { const prize = bet.amount * mult; change = prize - bet.amount; await updateBalance(prize, `CT Win`); }
+                net += change;
+                c.ref.child("result").set(change);
+            });
+            setTimeout(()=>{
+                const dWin = document.querySelector("#ct_dialog_overlay .win-dialog");
+                const dLoss = document.querySelector("#ct_dialog_overlay .loss-dialog");
+                if(net >= 0){
+                    playSound('win');
+                    document.getElementById("ct_win_dialog_bonus").textContent = `+₹${net.toFixed(2)}`;
+                    document.getElementById("ct_win_dialog_color").textContent = winColors.join(", ");
+                    document.getElementById("ct_win_dialog_number").textContent = winNum;
+                    dLoss.style.display = 'none'; dWin.style.display = 'block';
+                } else {
+                    playSound('lose');
+                    document.getElementById("ct_loss_dialog_amount").textContent = `-₹${Math.abs(net).toFixed(2)}`;
+                    document.getElementById("ct_loss_dialog_color").textContent = winColors.join(", ");
+                    document.getElementById("ct_loss_dialog_number").textContent = winNum;
+                    dWin.style.display = 'none'; dLoss.style.display = 'block';
+                }
+                ct_els.dialogOverlay.classList.add("show");
+            }, 1000);
+        } else {
+            setTimeout(startColorTradingGame, 3000);
+        }
+    }
+
+    // =========== MINES ===========
+    let minesActive = false, minesBet = 0, minesGems = 0, minesPositions = new Set(), minesMult = 1;
+    
+    function mines_hideDialog(){
+        document.getElementById("mines_dialog_overlay").classList.remove("show");
+        startMinesGame();
+    }
+
+    function startMinesGame(){
+        const grid = document.getElementById("mines_grid");
+        grid.innerHTML = "";
+        minesActive = false; minesBet = 0; minesGems = 0; minesPositions.clear(); minesMult = 1;
+        document.getElementById("mines_next_profit").textContent = "--";
+        document.getElementById("mines_total_profit").textContent = "--";
+        const btn = document.getElementById("mines_action_btn");
+        btn.textContent = "BET"; 
+        btn.className = "btn btn-gold";
+        btn.disabled = false;
+        
+        for(let i=0; i<25; i++){
+            const tile = document.createElement("div");
+            tile.className = "mine-tile"; tile.dataset.index = i;
+            tile.onclick = () => onMinesTileClick(tile);
+            grid.appendChild(tile);
+        }
+    }
+
+    function calcMinesMult(gems, mines){
+        if(gems === 0) return 1;
+        let m = 1;
+        for(let i=0; i<gems; i++) m *= (25 - mines - i) / (25 - i);
+        return (0.95 / m).toFixed(2);
+    }
+
+    function updateMinesProfit(){
+        const mines = parseInt(document.getElementById("mines_mineCount").value) || 5;
+        const nextMult = calcMinesMult(minesGems + 1, mines);
+        document.getElementById("mines_next_profit").textContent = `₹${(minesBet * nextMult - minesBet).toFixed(2)}`;
+        document.getElementById("mines_total_profit").textContent = `₹${(minesBet * minesMult - minesBet).toFixed(2)}`;
+    }
+
+    document.getElementById("mines_action_btn").addEventListener("click", async ()=>{
+        const btn = document.getElementById("mines_action_btn");
+
+        if(minesActive){
+            btn.disabled = true;
+            playSound('cashout');
+            const winAmt = minesBet * minesMult;
+            await updateBalance(winAmt, "Mines Cashout");
+            document.getElementById("mines_win_dialog_profit").textContent = `+₹${(winAmt - minesBet).toFixed(2)}`;
+            document.getElementById("mines_win_box").style.display = "block";
+            document.getElementById("mines_loss_box").style.display = "none";
+            document.getElementById("mines_dialog_overlay").classList.add("show");
+            minesActive = false;
+        } else {
+            const amt = parseFloat(document.getElementById("mines_betAmount").value);
+            const mCount = parseInt(document.getElementById("mines_mineCount").value);
+            if(isNaN(amt) || amt <= 0 || amt > currentBalance) return alert("Invalid amount");
+            if(isNaN(mCount) || mCount < 1 || mCount > 20) return alert("Mines must be 1-20");
+            
+            btn.disabled = true;
+            const { committed } = await updateBalance(-amt, "Mines Bet");
+            if(committed){
+                playSound('bet');
+                minesBet = amt; minesActive = true; minesPositions.clear();
+                while(minesPositions.size < mCount) minesPositions.add(Math.floor(25*Math.random()));
+                btn.textContent = `CASHOUT (₹${amt.toFixed(2)})`; btn.className = "btn btn-gold"; btn.disabled = false;
+                updateMinesProfit();
+            } else {
+                alert("Insufficient funds"); btn.disabled = false;
+            }
+        }
+    });
+
+    function onMinesTileClick(tile){
+        if(!minesActive || tile.classList.contains("revealed")) return;
+        tile.classList.add("revealed");
+        const idx = parseInt(tile.dataset.index);
+        if(minesPositions.has(idx)){
+            playSound('bomb'); tile.classList.add("bomb");
+            minesActive = false;
+            document.querySelectorAll(".mine-tile").forEach(t => {
+                if(minesPositions.has(parseInt(t.dataset.index))) t.classList.add("revealed", "bomb");
+            });
+            document.getElementById("mines_loss_dialog_amount").textContent = `-₹${minesBet.toFixed(2)}`;
+            document.getElementById("mines_win_box").style.display = "none";
+            document.getElementById("mines_loss_box").style.display = "block";
+            document.getElementById("mines_dialog_overlay").classList.add("show");
+            document.getElementById("mines_action_btn").textContent = "BET";
+        } else {
+            playSound('gem'); tile.classList.add("gem");
+            minesGems++;
+            const mCount = parseInt(document.getElementById("mines_mineCount").value);
+            minesMult = calcMinesMult(minesGems, mCount);
+            updateMinesProfit();
+            document.getElementById("mines_action_btn").textContent = `CASHOUT (₹${(minesBet * minesMult).toFixed(2)})`;
+        }
+    }
+
+    // =========== HOTLINE ===========
+    function startHotlineGame(){
+        const spinBtn = document.getElementById("hotline_spin_btn");
+        const betInput = document.getElementById("hotline_bet_amount");
+        if(spinBtn.dataset.init) return;
+        spinBtn.dataset.init = true;
+        
+        const emojis = ['🍒', '🍋', '💎', '7️⃣'];
+        const payouts = { '🍋': 5, '🍒': 10, '💎': 25, '7️⃣': 100 };
+
+        spinBtn.addEventListener("click", async ()=>{
+            const amt = parseFloat(betInput.value);
+            if(isNaN(amt) || amt <= 0 || amt > currentBalance) return alert("Invalid amount");
+            spinBtn.disabled = true; spinBtn.textContent = "Spinning...";
+            
+            const { committed } = await updateBalance(-amt, "Hotline Bet");
+            if(!committed) { spinBtn.disabled = false; spinBtn.textContent = "Spin"; return alert("Failed!"); }
+            
+            playSound('bet'); playSound('spinLoop');
+            const res = [emojis[Math.floor(Math.random()*4)], emojis[Math.floor(Math.random()*4)], emojis[Math.floor(Math.random()*4)]];
+            
+            const reels = [document.getElementById("hotline_reel1"), document.getElementById("hotline_reel2"), document.getElementById("hotline_reel3")];
+            
+            reels.forEach((r, i)=>{
+                const loop = setInterval(()=>{ r.textContent = emojis[Math.floor(Math.random()*4)]; }, 100);
+                setTimeout(()=>{
+                    clearInterval(loop); playSound('reelStop'); r.textContent = res[i];
+                    if(i === 2){
+                        stopSound('spinLoop');
+                        const win = res[0] === res[1] && res[1] === res[2];
+                        if(win){
+                            const prize = amt * payouts[res[0]];
+                            updateBalance(prize, "Hotline Win");
+                            showGenericDialog(true, "Jackpot!", "You Won", `+₹${(prize - amt).toFixed(2)}`);
+                        } else {
+                            showGenericDialog(false, "So Close!", "You Lost", `-₹${amt.toFixed(2)}`);
+                        }
+                        spinBtn.disabled = false; spinBtn.textContent = "Spin";
+                    }
+                }, 800 + i*400);
+            });
+        });
+    }
+
+    // =========== BALLOON ===========
+    let balloonActive = false, balloonMult = 1.00;
+    function startBalloonGame(){
+        const btn = document.getElementById("balloon_action_btn");
+        const betInput = document.getElementById("balloon_bet_amount");
+        if(btn.dataset.init) return;
+        btn.dataset.init = true;
+
+        const resetUI = ()=>{
+            balloonActive = false; balloonMult = 1.00;
+            document.getElementById("balloon_multiplier").textContent = "1.00x";
+            document.getElementById("balloon_multiplier").style.color = "var(--gold)";
+            document.getElementById("balloon_status").textContent = "Place your bet to start";
+            document.getElementById("balloon_icon").textContent = "🎈";
+            btn.textContent = "BET"; btn.className = "btn btn-gold";
+            btn.disabled = false; betInput.disabled = false;
+        };
+        resetUI();
+
+        btn.addEventListener("click", async ()=>{
+            if(!balloonActive){
+                const amt = parseFloat(betInput.value);
+                if(isNaN(amt) || amt <= 0 || amt > currentBalance) return alert("Invalid amount");
+                const { committed } = await updateBalance(-amt, "Balloon Bet");
+                if(!committed) return alert("Failed");
+                
+                playSound('bet'); playSound('inflateLoop');
+                balloonActive = true; betInput.disabled = true;
+                btn.textContent = "CASHOUT (1.00x)"; btn.className = "btn btn-green";
+                document.getElementById("balloon_status").textContent = "Rising...";
+                document.getElementById("balloon_icon").textContent = "🎈";
+                
+                const popAt = 1 + Math.random() * 5;
+                const iv = setInterval(()=>{
+                    if(!balloonActive) return clearInterval(iv);
+                    balloonMult += 0.05;
+                    document.getElementById("balloon_multiplier").textContent = `${balloonMult.toFixed(2)}x`;
+                    btn.textContent = `CASHOUT (₹${(amt * balloonMult).toFixed(2)})`;
+                    if(balloonMult >= popAt){
+                        clearInterval(iv); stopSound('inflateLoop'); playSound('pop');
+                        balloonActive = false;
+                        document.getElementById("balloon_status").textContent = `POPPED AT ${balloonMult.toFixed(2)}x`;
+                        document.getElementById("balloon_multiplier").style.color = "var(--accent-red)";
+                        document.getElementById("balloon_icon").textContent = "💥";
+                        btn.disabled = true;
+                        showGenericDialog(false, "Popped!", "You Lost", `-₹${amt.toFixed(2)}`);
+                        setTimeout(resetUI, 2000);
+                    }
+                }, 100);
+                activeGameIntervals.push(iv);
+            } else {
+                stopSound('inflateLoop'); playSound('cashout');
+                balloonActive = false;
+                const amt = parseFloat(betInput.value);
+                const prize = amt * balloonMult;
+                await updateBalance(prize, "Balloon Win");
+                showGenericDialog(true, "Cashed Out!", "You Won", `+₹${(prize - amt).toFixed(2)}`);
+                resetUI();
+            }
+        });
+    }
+
+    // =========== KENO ===========
+    let kenoSelected = new Set();
+    function startKenoGame(){
+        const grid = document.getElementById("keno_grid");
+        const btn = document.getElementById("keno_draw_btn");
+        const betInput = document.getElementById("keno_bet_amount");
+        if(grid.dataset.init) return;
+        grid.dataset.init = true;
+
+        const buildGrid = ()=>{
+            grid.innerHTML = ""; kenoSelected.clear();
+            document.getElementById("keno_info").textContent = "Selected 0/10 numbers.";
+            for(let i=1; i<=40; i++){
+                const d = document.createElement("div");
+                d.className = "keno-number"; d.textContent = i;
+                d.onclick = ()=>{
+                    if(d.classList.contains("drawn")) return;
+                    if(kenoSelected.has(i)){ kenoSelected.delete(i); d.classList.remove("selected"); }
+                    else {
+                        if(kenoSelected.size >= 10) return alert("Max 10 numbers");
+                        kenoSelected.add(i); d.classList.add("selected");
+                    }
+                    document.getElementById("keno_info").textContent = `Selected ${kenoSelected.size}/10 numbers.`;
+                };
+                grid.appendChild(d);
+            }
+        };
+        buildGrid();
+
+        btn.addEventListener("click", async ()=>{
+            const amt = parseFloat(betInput.value);
+            if(isNaN(amt) || amt <= 0 || amt > currentBalance) return alert("Invalid amount");
+            if(kenoSelected.size === 0) return alert("Select at least 1 number");
+            
+            btn.disabled = true; btn.textContent = "Drawing...";
+            const { committed } = await updateBalance(-amt, "Keno Bet");
+            if(!committed){ btn.disabled = false; btn.textContent = "Start Draw"; return alert("Failed"); }
+
+            playSound('bet');
+            const drawn = new Set();
+            while(drawn.size < 10) drawn.add(Math.floor(Math.random()*40)+1);
+            
+            let matches = 0;
+            const arr = Array.from(drawn);
+            const cells = grid.querySelectorAll(".keno-number");
+            for(let i=0; i<arr.length; i++){
+                await new Promise(r=>setTimeout(r, 150));
+                playSound('kenoDraw');
+                const el = cells[arr[i]-1];
+                el.classList.add("drawn");
+                if(kenoSelected.has(arr[i])){ el.classList.add("matched"); matches++; }
+            }
+
+            const payouts = { 0:0, 1:0, 2:0.5, 3:1, 4:2, 5:5, 6:10, 7:20, 8:50, 9:100, 10:200 };
+            const mult = payouts[matches] || 0;
+            const win = amt * mult;
+
+            setTimeout(async ()=>{
+                if(win > 0){
+                    await updateBalance(win, "Keno Win");
+                    showGenericDialog(true, `Matched ${matches}!`, "You Won", `+₹${(win - amt).toFixed(2)}`);
+                } else {
+                    showGenericDialog(false, "No Luck!", "You Lost", `-₹${amt.toFixed(2)}`);
+                }
+                btn.disabled = false; btn.textContent = "Start Draw";
+                buildGrid(); // reset
+            }, 1000);
+        });
+    }
+
+    // =========== GENERAL UTILS ===========
+    function showGenericDialog(win, title, label, amt){
+        playSound(win ? 'win' : 'lose');
+        document.getElementById("generic_dialog_title").textContent = title;
+        document.getElementById("generic_dialog_icon").textContent = win ? '🎉' : '😢';
+        document.getElementById("generic_dialog_label").textContent = label;
+        document.getElementById("generic_dialog_amount").textContent = amt;
+        document.getElementById("generic_dialog_amount").style.color = win ? 'var(--accent-green)' : 'var(--accent-red)';
+        document.getElementById("generic_dialog_overlay").classList.add("show");
+    }
+    function hideGenericDialog(){ document.getElementById("generic_dialog_overlay").classList.remove("show"); }
+
+    function stopAllGames(){
+        activeGameIntervals.forEach(clearInterval); activeGameIntervals = [];
+        balloonActive = false; minesActive = false; 
+        Object.keys(soundEffects).forEach(stopSound);
+    }
+
+</script>
+</body>
+</html>
